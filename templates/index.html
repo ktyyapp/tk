@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok 最新视频链接提取器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:36px 16px;background:#f6f7fb;color:#171923;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+main{max-width:860px;margin:auto}.hero{text-align:center;margin:10px 0 28px}.logo{font-size:clamp(27px,5vw,42px);font-weight:850}.logo span{color:#5b50ee}.sub{color:#6d7485;margin-top:10px}
+.panel{background:#fff;border:1px solid #e6e8f2;border-radius:20px;padding:24px;box-shadow:0 12px 35px #1820440a}
+form{display:flex;gap:12px}input{min-width:0;flex:1;padding:16px;border:1px solid #d9deef;border-radius:12px;font-size:16px}button{border:0;border-radius:12px;background:#5145ed;color:#fff;padding:14px 20px;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55}
+.hint{font-size:13px;color:#818797;line-height:1.6}.status{margin-top:18px;color:#50596d}.results{display:grid;gap:12px;margin-top:14px}.item{display:flex;align-items:center;gap:12px;border:1px solid #e7e9f3;border-radius:14px;padding:14px}.tag{background:#efedff;color:#5145ed;border-radius:20px;padding:6px 9px;font-size:12px;white-space:nowrap}.url{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.copy{padding:10px 14px;white-space:nowrap}footer{text-align:center;color:#9298a6;font-size:12px;margin:20px}
+@media(max-width:600px){form{flex-direction:column}.panel{padding:16px}.item{flex-wrap:wrap}.url{flex-basis:100%;order:3}.copy{margin-left:auto}}
+</style></head>
+<body><main>
+<header class="hero"><div class="logo">♪ <span>TikTok</span> 最新视频链接提取器</div><div class="sub">输入公开用户主页，尝试获取最新两个视频的分享链接</div></header>
+<section class="panel">
+<form id="form"><input id="profile" type="url" placeholder="https://www.tiktok.com/@username" required><button id="submit">提取链接</button></form>
+<p class="hint">仅处理公开可访问内容。本工具不会绕过登录、验证码、私密账号或访问控制；请遵守平台规则及版权和隐私法规。</p>
+<div id="status" class="status" role="status"></div><div id="results" class="results"></div>
+</section><footer>在线工具 · 不保存输入的主页地址</footer></main>
+<script>
+const form=document.querySelector('#form'),input=document.querySelector('#profile'),btn=document.querySelector('#submit'),statusEl=document.querySelector('#status'),results=document.querySelector('#results');
+form.addEventListener('submit',async e=>{e.preventDefault();results.replaceChildren();statusEl.textContent='正在抓取…';btn.disabled=true;
+try{const r=await fetch('/api/extract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:input.value})});const d=await r.json();if(!r.ok)throw Error(d.error||'请求失败');statusEl.textContent=`提取到 ${d.videos.length} 条链接`;
+d.videos.forEach((v,i)=>{const row=document.createElement('div');row.className='item';const tag=document.createElement('span');tag.className='tag';tag.textContent=i===0?'最新视频':'第二新视频';const url=document.createElement('div');url.className='url';url.textContent=v.url;const copy=document.createElement('button');copy.className='copy';copy.textContent='复制链接';copy.onclick=async()=>{try{await navigator.clipboard.writeText(v.url);copy.textContent='已复制';setTimeout(()=>copy.textContent='复制链接',1200)}catch{copy.textContent='复制失败'}};row.append(tag,url,copy);results.append(row)});
+}catch(err){statusEl.textContent=err.message}finally{btn.disabled=false}});
+</script></body></html>
