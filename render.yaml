@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: tiktok-latest-links
-    runtime: python
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
-    healthCheckPath: /
